@@ -1474,7 +1474,14 @@ Ensure "ans" is an integer 0, 1, 2, or 3.`;
       URL.revokeObjectURL(url);
       showToast("📦 Full Database Backup Downloaded!");
        }
-      </script>
+    </script>
+  <script>
+    document.getElementById("geminiModelSelect").innerHTML = `
+      <option value="gemini-2.5-flash">gemini-2.5-flash (Fastest &amp; Recommended)</option>
+      <option value="gemini-2.5-pro">gemini-2.5-pro (Best for Complex Maths/Science)</option>
+    `;
+  </script>
 </body>
 </html>
+
 
