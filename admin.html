@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Command Center | TS SSC Class 10 AI-Proctored Portal — PM SHRI TGMS Pegadapally</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Telugu:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Firebase v9 Compat SDKs + Shared Config -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+    :root {
+      --emerald-deep: #022c22;
+      --emerald-dark: #064e3b;
+      --emerald-main: #047857;
+      --emerald-light: #10b981;
+      --emerald-pale: #ecfdf5;
+      --gold-dark: #b45309;
+      --gold-main: #f59e0b;
+      --gold-bright: #fbbf24;
+      --gold-light: #fef3c7;
+      --saffron-main: #ea580c;
+      --saffron-light: #ffedd5;
+      --royal-blue: #0284c7;
+      --royal-purple: #7c3aed;
+      --crimson: #dc2626;
+      --crimson-pale: #fef2f2;
+      --ivory-bg: #fffbeb;
+      --card-bg: #ffffff;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --border-soft: #e2e8f0;
+      --shadow-sm: 0 4px 14px rgba(4, 120, 87, 0.08);
+      --shadow-md: 0 12px 28px rgba(6, 78, 59, 0.14);
+      --shadow-lg: 0 20px 45px rgba(2, 44, 34, 0.22);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', 'Noto Sans Telugu', sans-serif;
+      background: linear-gradient(135deg, #fffbeb 0%, #ecfdf5 48%, #fef3c7 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .telugu-text { font-family: 'Noto Sans Telugu', 'Poppins', sans-serif; }
+    .mono-text { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    .container { max-width: 1340px; margin: 0 auto; padding: 16px; }
+        .gov-strip {
+      background: linear-gradient(90deg, var(--emerald-deep), var(--emerald-dark), var(--saffron-main));
+      color: #ffffff;
+      padding: 9px 18px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 13px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+    }
+
+    .dot-live {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
+      animation: pulseLive 1.5s infinite;
+    }
+
+    @keyframes pulseLive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    .main-header {
+      background: #ffffff;
+      border-bottom: 4px solid var(--gold-main);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      margin-top: 14px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 110px 1fr 110px;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .main-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #047857, #f59e0b, #ea580c, #047857);
+    }
+
+    .logo-box { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .logo-box svg { width: 92px; height: 92px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.14)); }
+    .logo-caption { font-size: 0.68rem; font-weight: 800; color: var(--emerald-dark); margin-top: 4px; text-transform: uppercase; }
+    .header-center { text-align: center; }
+
+    .admin-crown-badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--emerald-deep), var(--emerald-main));
+      color: var(--gold-bright);
+      font-weight: 800;
+      font-size: 0.77rem;
+      padding: 4px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+      border: 1.5px solid var(--gold-main);
+      margin-bottom: 6px;
+    }
+
+    .school-title { font-size: 1.5rem; font-weight: 800; color: var(--emerald-dark); text-transform: uppercase; line-height: 1.25; }
+    .school-sub { font-size: 0.9rem; font-weight: 700; color: var(--saffron-main); }
+    .portal-subtitle {
+      display: inline-block;
+      margin-top: 6px;
+      background: var(--gold-light);
+      color: var(--text-dark);
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 4px 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--saffron-main);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 17px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-emerald { background: linear-gradient(135deg, var(--emerald-main), var(--emerald-dark)); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold-main)); color: #1e293b; }
+    .btn-saffron { background: linear-gradient(135deg, #f97316, var(--saffron-main)); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, var(--crimson)); color: #fff; }
+    .btn-blue { background: linear-gradient(135deg, #0ea5e9, var(--royal-blue)); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #8b5cf6, var(--royal-purple)); color: #fff; }
+    .btn-outline { background: #fff; color: var(--emerald-dark); border: 2px solid var(--emerald-main); }
+
+    .login-gate {
+      max-width: 470px;
+      margin: 28px auto;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      border: 2.5px solid var(--gold-main);
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .shield-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald-deep), var(--emerald-main));
+      color: var(--gold-bright);
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid var(--gold-main);
+      box-shadow: 0 8px 20px rgba(4, 120, 87, 0.25);
+    }
+       .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 155px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { background: var(--emerald-pale); color: var(--emerald-dark); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald-main), var(--emerald-dark));
+      color: #ffffff;
+      border-color: var(--gold-main);
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.25);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .kpi-emerald { background: linear-gradient(135deg, #059669, #064e3b); }
+    .kpi-gold { background: linear-gradient(135deg, #d97706, #92400e); }
+    .kpi-blue { background: linear-gradient(135deg, #0284c7, #1e3a8a); }
+    .kpi-crimson { background: linear-gradient(135deg, #dc2626, #7f1d1d); }
+    .kpi-purple { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+
+    .kpi-label { font-size: 0.77rem; font-weight: 700; text-transform: uppercase; opacity: 0.92; }
+    .kpi-value { font-size: 1.9rem; font-weight: 800; margin: 3px 0; }
+    .kpi-sub { font-size: 0.76rem; opacity: 0.88; }
+
+    .panel-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      border: 1.5px solid var(--border-soft);
+      margin-bottom: 20px;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--emerald-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--gold-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-dark);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.91rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--emerald-main);
+      box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
+    }
+
+    .subject-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sub-ctrl-card {
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 15px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sub-ctrl-card.live {
+      border-color: var(--emerald-light);
+      background: var(--emerald-pale);
+    }
+
+    .bar-row { margin-bottom: 13px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--emerald-main), var(--gold-main)); }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1.5px solid var(--border-soft); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 0.86rem; }
+    th { background: linear-gradient(90deg, var(--emerald-dark), var(--emerald-main)); color: #fff; font-weight: 700; white-space: nowrap; }
+    tr.flagged-row td { background: var(--crimson-pale) !important; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .badge-clean { background: #dcfce7; color: #166534; }
+    .badge-flag { background: #fee2e2; color: #991b1b; }
+    .badge-gold { background: #fef3c7; color: #92400e; }
+
+    .thumb-preview {
+      max-height: 75px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold-main);
+      margin-top: 6px;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--emerald-deep);
+      color: #fff;
+      border: 2px solid var(--gold-main);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow-lg);
+      z-index: 9999;
+    }
+
+    .footer { text-align: center; padding: 18px; color: var(--emerald-dark); font-size: 0.84rem; font-weight: 600; }
+
+    @media (max-width: 840px) { .main-header { grid-template-columns: 1fr; } }
+    @media print {
+      .gov-strip, .nav-tabs, .kpi-grid, .no-print, .footer { display: none !important; }
+      body { background: #fff !important; }
+      .panel-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+ <body>
+  <div class="gov-strip">
+    <div>🛡️ ADMIN COMMAND CENTER • BOARD OF SECONDARY EDUCATION, TELANGANA (TS SSC CLASS X)</div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span class="status-pill"><span class="dot-live"></span> <span id="fbStatusLabel">Connecting Firebase...</span></span>
+      <span class="status-pill mono-text" id="adminClock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Institutional Header with Dual SVG Logos -->
+    <header class="main-header">
+      <div class="logo-box">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Government of Telangana Emblem">
+          <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#b48a3e" stroke-width="6" />
+          <circle cx="100" cy="100" r="85" fill="none" stroke="#047857" stroke-width="4" />
+          <circle cx="100" cy="100" r="64" fill="#ecfdf5" stroke="#047857" stroke-width="2.5" />
+          <defs>
+            <path id="admTopArc" d="M 28,100 A 72,72 0 1,1 172,100" />
+            <path id="admBotArc" d="M 172,105 A 72,72 0 1,1 28,105" />
+          </defs>
+          <text fill="#047857" font-size="11.5" font-weight="800" letter-spacing="1.1">
+            <textPath href="#admTopArc" startOffset="50%" text-anchor="middle">GOVERNMENT OF TELANGANA</textPath>
+          </text>
+          <text fill="#047857" font-size="11.5" font-weight="800" letter-spacing="0.8">
+            <textPath href="#admBotArc" startOffset="50%" text-anchor="middle">తెలంగాణ ప్రభుత్వము • BSE TS</textPath>
+          </text>
+          <circle cx="100" cy="54" r="9" fill="#d97706" />
+          <rect x="92" y="63" width="16" height="5" rx="2" fill="#b45309" />
+          <rect x="64" y="72" width="72" height="7" rx="2" fill="#047857" />
+          <rect x="70" y="79" width="8" height="56" fill="#047857" />
+          <rect x="122" y="79" width="8" height="56" fill="#047857" />
+          <path d="M 78,86 Q 100,74 122,86" fill="none" stroke="#047857" stroke-width="4" />
+          <rect x="86" y="102" width="28" height="33" fill="#059669" />
+          <rect x="84" y="92" width="5" height="43" fill="#047857" />
+          <rect x="111" y="92" width="5" height="43" fill="#047857" />
+          <path d="M 94,135 L 94,118 A 6,6 0 0,1 106,118 L 106,135 Z" fill="#ffffff" />
+          <rect x="58" y="135" width="84" height="5" rx="2" fill="#b48a3e" />
+        </svg>
+        <span class="logo-caption">BSE Telangana</span>
+      </div>
+
+      <div class="header-center">
+        <span class="admin-crown-badge">🔐 PRINCIPAL &amp; DIGITAL ADMINISTRATOR CONTROL SUITE</span>
+        <h1 class="school-title">PM SHRI Telangana Model School &amp; Jr. College</h1>
+        <div class="school-sub">PEGADAPALLY, JAGTIAL DISTRICT, TELANGANA — 505532</div>
+        <div class="portal-subtitle">🎯 Mission Target 580+ / 600 Marks • Gemini 3.5 AI Generator &amp; Proctoring Controller</div>
+      </div>
+
+      <div class="logo-box">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="PM SHRI Schools Logo">
+          <defs>
+            <linearGradient id="admPm1" x1="0%" y1="100%" x2="50%" y2="0%">
+              <stop offset="0%" stop-color="#6b21a8" />
+              <stop offset="45%" stop-color="#dc2626" />
+              <stop offset="100%" stop-color="#facc15" />
+            </linearGradient>
+            <linearGradient id="admPm2" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#dc2626" />
+              <stop offset="60%" stop-color="#f97316" />
+              <stop offset="100%" stop-color="#fde047" />
+            </linearGradient>
+            <path id="admPmArc" d="M 22,115 A 82,82 0 0,0 178,115" />
+          </defs>
+          <circle cx="100" cy="100" r="95" fill="#ffffff" stroke="#f97316" stroke-width="4" />
+          <circle cx="62" cy="96" r="15" fill="#dc2626" />
+          <path d="M 48,88 Q 36,72 42,58 Q 50,74 62,80 Z" fill="#dc2626" />
+          <circle cx="142" cy="92" r="16" fill="#f97316" />
+          <path d="M 28,112 C 46,162 115,168 100,95 C 94,62 96,34 106,18 C 84,32 76,65 80,98 C 82,118 52,126 28,112 Z" fill="url(#admPm1)" />
+          <path d="M 172,112 C 154,162 98,165 104,98 C 108,68 112,48 106,34 C 122,48 122,74 118,100 C 115,120 148,126 172,112 Z" fill="url(#admPm2)" />
+          <text fill="#1e293b" font-size="10.2" font-weight="800" letter-spacing="0.4">
+            <textPath href="#admPmArc" startOffset="50%" text-anchor="middle">Pradhan Mantri Schools for Rising India</textPath>
+          </text>
+        </svg>
+        <span class="logo-caption">PM SHRI Scheme</span>
+      </div>
+    </header>
+
+    <!-- ADMIN LOGIN GATE (Default Password: admin123) -->
+    <section id="loginGateSection" class="login-gate">
+      <div class="shield-icon">🔐</div>
+      <h2 style="color:var(--emerald-dark); font-size:1.35rem; font-weight:800;">Administrator Authentication</h2>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin:6px 0 18px;">
+        Sign in to publish Class X exams, run the Gemini 3.5 AI Question Generator, monitor live students, and export Target 580+ reports.
+      </p>
+      <div class="form-group" style="text-align:left; margin-bottom:14px;">
+        <label for="adminPassInput">Admin Password</label>
+        <input type="password" id="adminPassInput" class="form-control" placeholder="Enter password (Default: admin123)" onkeydown="if(event.key==='Enter') verifyAdminLogin()" />
+      </div>
+      <button class="btn btn-emerald" style="width:100%; justify-content:center; padding:12px; font-size:0.96rem;" onclick="verifyAdminLogin()">
+        🚀 Unlock Admin Command Center
+      </button>
+      <div style="margin-top:14px; font-size:0.78rem;">
+        <a href="index.html" style="color:var(--saffron-main); font-weight:700; text-decoration:none;">⬅️ Open Student Exam Portal (index.html)</a>
+      </div>
+    </section>
+       <!-- MAIN ADMIN DASHBOARD -->
+    <main id="adminDashboard" class="hidden">
+      <div class="nav-tabs no-print">
+        <button class="tab-btn active" id="tabBtnLive" onclick="switchAdminTab('live')">📡 Live Monitor &amp; Broadcast</button>
+        <button class="tab-btn" id="tabBtnQuizzes" onclick="switchAdminTab('quizzes')">📝 Publish &amp; Manual + Image</button>
+        <button class="tab-btn" id="tabBtnGemini" onclick="switchAdminTab('gemini')">🤖 Gemini 3.5 AI Generator</button>
+        <button class="tab-btn" id="tabBtnResults" onclick="switchAdminTab('results')">🎓 Results &amp; Retake Locks</button>
+        <button class="tab-btn" id="tabBtnSettings" onclick="switchAdminTab('settings')">⚙️ Security &amp; Backup</button>
+        <button class="btn btn-saffron" onclick="logoutAdmin()">🔒 Lock</button>
+      </div>
+
+      <!-- KPI METRICS -->
+      <div class="kpi-grid no-print">
+        <div class="kpi-card kpi-emerald">
+          <div class="kpi-label">Active Students Right Now</div>
+          <div class="kpi-value" id="kpiActiveNow">0</div>
+          <div class="kpi-sub">Inside live AI-proctored exam</div>
+        </div>
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-label">Total Completed Exams</div>
+          <div class="kpi-value" id="kpiTotalAttempts">0</div>
+          <div class="kpi-sub" id="kpiAvgProjected">Avg Projected: 0 / 600</div>
+        </div>
+        <div class="kpi-card kpi-gold">
+          <div class="kpi-label">Target 580+ Achievers</div>
+          <div class="kpi-value" id="kpiTarget580Count">0</div>
+          <div class="kpi-sub">Clean attempts ≥ 580 / 600</div>
+        </div>
+        <div class="kpi-card kpi-crimson">
+          <div class="kpi-label">Proctoring Flags</div>
+          <div class="kpi-value" id="kpiCheatedCount">0</div>
+          <div class="kpi-sub">Auto-submitted for malpractice</div>
+        </div>
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-label">Published Live Subjects</div>
+          <div class="kpi-value" id="kpiLiveSubjects">0 / 6</div>
+          <div class="kpi-sub">Unlocked for Class 10 students</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: LIVE MONITOR, EMERGENCY BROADCAST & SUBJECT ANALYTICS -->
+      <section id="tabLive" class="panel-card">
+        <div class="section-title">
+          <span>📡 Live Exam Monitor &amp; Emergency Broadcast</span>
+          <a href="index.html" target="_blank" class="btn btn-outline no-print">🌐 Open Student Portal</a>
+        </div>
+
+        <div style="background:var(--saffron-light); border:2px solid var(--saffron-main); border-radius:14px; padding:16px; margin-bottom:20px;">
+          <div style="font-weight:800; color:var(--saffron-main); margin-bottom:8px;">📢 Instant Emergency Broadcast (Flashes on Every Active Student's Screen)</div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="broadcastInput" class="form-control" style="flex:1; min-width:240px;" placeholder="e.g., 5 minutes extra time granted! Check Question 4 diagram carefully." />
+            <button class="btn btn-saffron" onclick="sendLiveBroadcast()">📣 Broadcast Now</button>
+            <button class="btn btn-outline" onclick="clearLiveBroadcast()">✖ Clear Banner</button>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px;">
+          <div>
+            <h3 style="font-size:1rem; color:var(--emerald-dark); margin-bottom:10px;">🟢 Students Currently Writing Exams</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Student Name</th><th>Section</th><th>Subject</th><th>Started</th></tr></thead>
+                <tbody id="activeStudentsTbody"><tr><td colspan="4">No students currently inside an active exam.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size:1rem; color:var(--emerald-dark); margin-bottom:10px;">📊 Subject-Wise Projected Marks (/600)</h3>
+            <div id="subjectBarsContainer"><p style="color:var(--text-muted); font-size:0.86rem;">No completed results yet.</p></div>
+          </div>
+        </div>
+      </section>
+           <!-- TAB 2: PUBLISH/LOCK EXAMS, MANUAL QUESTION + IMAGE UPLOADER & PRINTABLE PAPER -->
+      <section id="tabQuizzes" class="panel-card hidden">
+        <div class="section-title">
+          <span>📝 Subject Exam Publisher (LIVE / LOCKED) &amp; Question Builder</span>
+          <button class="btn btn-gold no-print" onclick="openPrintablePaperMode()">🖨️ Preview &amp; Print Offline Bit-Paper</button>
+        </div>
+
+        <div class="subject-status-grid" id="subjectControlGrid"></div>
+
+        <div style="background:var(--emerald-pale); border:2px solid var(--emerald-light); border-radius:16px; padding:20px; margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3 style="color:var(--emerald-dark); font-size:1.08rem;">✏️ Manage Questions &amp; Settings for Selected Subject</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-blue" onclick="applyPartBPreset(30)">⏱️ Part-B Preset: 30 Mins (Lang/Maths/Soc)</button>
+              <button class="btn btn-purple" onclick="applyPartBPreset(15)">⏱️ Part-B Preset: 15 Mins (PS/BS)</button>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label for="manageSubSelect">Active Subject to Edit</label>
+              <select id="manageSubSelect" class="form-control" onchange="loadSubjectEditor()">
+                <option value="telugu">Telugu Grammar (తెలుగు వ్యాకరణం)</option>
+                <option value="english">English Grammar</option>
+                <option value="maths">Mathematics</option>
+                <option value="physics">Physical Science</option>
+                <option value="biology">Biological Science</option>
+                <option value="social">Social Studies</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="quizTitleInput">Exam Title</label>
+              <input type="text" id="quizTitleInput" class="form-control" placeholder="e.g., Slip Test 1 / Pre-Final Part-B" />
+            </div>
+            <div class="form-group">
+              <label for="quizDurationInput">Exam Duration (Minutes)</label>
+              <input type="number" id="quizDurationInput" class="form-control" value="20" min="5" max="120" />
+            </div>
+            <div class="form-group" style="display:flex; align-items:flex-end;">
+              <button class="btn btn-emerald" style="width:100%; justify-content:center;" onclick="saveQuizMetadata()">💾 Save Exam Title &amp; Timer</button>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1.5px dashed var(--emerald-main); margin:16px 0;" />
+
+          <h4 style="color:var(--emerald-dark); margin-bottom:10px;">➕ Add Manual Question (with Optional Diagram Image Upload)</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mChapter">Chapter / Topic *</label>
+              <input type="text" id="mChapter" class="form-control telugu-text" placeholder="e.g., Quadratic Equations / సంధులు" />
+            </div>
+            <div class="form-group">
+              <label for="mCorrect">Correct Option *</label>
+              <select id="mCorrect" class="form-control">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mImageFile">Upload Diagram / Figure (Optional, Auto-Compressed)</label>
+              <input type="file" id="mImageFile" class="form-control" accept="image/*" onchange="handleDiagramUpload(event)" />
+              <img id="mImagePreview" class="thumb-preview hidden" alt="Diagram Preview" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label for="mQuestionText">Question Statement *</label>
+            <textarea id="mQuestionText" rows="2" class="form-control telugu-text" placeholder="Type Class 10 SCERT question here..."></textarea>
+          </div>
+
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="form-group"><label>Option A *</label><input type="text" id="mOpt0" class="form-control telugu-text" /></div>
+            <div class="form-group"><label>Option B *</label><input type="text" id="mOpt1" class="form-control telugu-text" /></div>
+            <div class="form-group"><label>Option C *</label><input type="text" id="mOpt2" class="form-control telugu-text" /></div>
+            <div class="form-group"><label>Option D *</label><input type="text" id="mOpt3" class="form-control telugu-text" /></div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label for="mExplanation">SCERT Step-by-Step Explanation *</label>
+            <input type="text" id="mExplanation" class="form-control telugu-text" placeholder="Explain the solution clearly..." />
+          </div>
+
+          <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:10px;">
+            <button class="btn btn-outline" onclick="clearManualImage()">🧹 Clear Image</button>
+            <button class="btn btn-emerald" onclick="addManualQuestion()">💾 Add Question to Selected Exam</button>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:1rem; color:var(--emerald-dark);">📋 Questions Inside Selected Subject (<span id="subjectQCount">0</span>)</h3>
+            <button class="btn btn-danger" style="padding:6px 14px; font-size:0.78rem;" onclick="clearSubjectQuestions()">🗑️ Clear All Questions in Subject</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Chapter</th><th>Question &amp; Diagram</th><th>Correct Answer</th><th>Action</th></tr></thead>
+              <tbody id="subjectQuestionsTbody"><tr><td colspan="5">No questions uploaded for this subject yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="printablePaperArea" class="hidden" style="margin-top:22px; padding:24px; border:2px solid #000; border-radius:12px; background:#fff;"></div>
+      </section>
+          <!-- TAB 3: GEMINI 3.5 / 3.8 AI QUESTION GENERATOR -->
+      <section id="tabGemini" class="panel-card hidden">
+        <div class="section-title">
+          <span>🤖 Gemini AI — TS SSC Class 10 SCERT Question Generator</span>
+          <span class="badge badge-gold">API Key Saved Locally Only (Never in GitHub)</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="geminiApiKeyInput">Your Gemini API Key *</label>
+            <input type="password" id="geminiApiKeyInput" class="form-control mono-text" placeholder="AIzaSy..." />
+          </div>
+          <div class="form-group">
+            <label for="geminiModelSelect">Gemini Model (Latest Active Models)</label>
+            <select id="geminiModelSelect" class="form-control">
+              <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Fastest &amp; Free Tier Recommended)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (Best for Maths, Science &amp; HOTS)</option>
+              <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ultra-Fast Lightweight)</option>
+              <option value="gemini-4-argon">gemini-4-argon (Frontier Reasoning)</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end;">
+            <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="saveGeminiKey()">🔑 Save Key in Browser Vault</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="form-group">
+            <label for="aiSubjectSelect">Target SCERT Subject</label>
+            <select id="aiSubjectSelect" class="form-control">
+              <option value="telugu">Telugu Grammar (తెలుగు వ్యాకరణం — Telugu Script)</option>
+              <option value="english">English Grammar</option>
+              <option value="maths">Mathematics (English Medium)</option>
+              <option value="physics">Physical Science (English Medium)</option>
+              <option value="biology">Biological Science (English Medium)</option>
+              <option value="social">Social Studies (English Medium)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="aiTopicInput">Chapter / Specific Topic *</label>
+            <input type="text" id="aiTopicInput" class="form-control" placeholder="e.g., Sandhulu, Trigonometry, Telangana Movement" />
+          </div>
+          <div class="form-group">
+            <label for="aiCountSelect">Number of Questions</label>
+            <select id="aiCountSelect" class="form-control">
+              <option value="5">5 Questions</option>
+              <option value="10" selected>10 Questions (PS/BS Part-B)</option>
+              <option value="15">15 Questions</option>
+              <option value="20">20 Questions (Full Part-B)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="aiDifficultySelect">Difficulty Level</label>
+            <select id="aiDifficultySelect" class="form-control">
+              <option value="Board Exam Standard">TS SSC Board Standard</option>
+              <option value="Target 580+ High Order Thinking">Target 580+ (HOTS / Challenging)</option>
+              <option value="Foundational Revision">Foundational Revision</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-purple" id="generateAiBtn" onclick="generateWithGemini()">✨ Generate SCERT Questions with Gemini AI</button>
+          <button class="btn btn-emerald hidden" id="publishAiBtn" onclick="publishGeneratedAiQuestions()">🚀 Publish All Previewed Questions to Live Subject</button>
+        </div>
+
+        <div id="aiStatusLog" style="margin-top:12px; font-size:0.86rem; font-weight:700; color:var(--emerald-dark);"></div>
+        <div id="aiPreviewContainer" style="margin-top:14px; display:grid; gap:10px;"></div>
+      </section>
+            <!-- TAB 4: STUDENT RESULTS, PROCTORING FLAGS & ATTEMPT-LOCK RESETTER -->
+      <section id="tabResults" class="panel-card hidden">
+        <div class="section-title">
+          <span>🎓 Student Results, Proctoring Flags &amp; Target 580+ Merit Sheet</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-emerald" onclick="exportResultsCSV()">📥 Export CSV / Excel</button>
+            <button class="btn btn-gold" onclick="window.print()">🖨️ Print Merit Report</button>
+            <button class="btn btn-danger" onclick="clearAllResults()">🗑️ Clear All Results</button>
+          </div>
+        </div>
+
+        <div class="form-grid no-print" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label for="searchStuInput">Search Student Name or Section</label>
+            <input type="text" id="searchStuInput" class="form-control" placeholder="Type name or Section A/B/C..." oninput="renderResultsTable()" />
+          </div>
+          <div class="form-group">
+            <label for="filterSubSelect">Filter by Subject</label>
+            <select id="filterSubSelect" class="form-control" onchange="renderResultsTable()">
+              <option value="ALL">All 6 Subjects</option>
+              <option value="Telugu">Telugu Grammar</option>
+              <option value="English">English Grammar</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="Physical">Physical Science</option>
+              <option value="Biological">Biological Science</option>
+              <option value="Social">Social Studies</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filterFlagSelect">Filter by Proctoring Status</label>
+            <select id="filterFlagSelect" class="form-control" onchange="renderResultsTable()">
+              <option value="ALL">All Attempts</option>
+              <option value="CLEAN">✅ Clean Verified Only</option>
+              <option value="FLAGGED">🚨 Flagged / Cheating Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Section</th>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Projected / 600</th>
+                <th>Proctoring Status</th>
+                <th>Date &amp; Time</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminResultsTbody"><tr><td colspan="9">Loading results...</td></tr></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:24px;">
+          <div class="section-title">
+            <span>🔓 One-Attempt Anti-Retake Lock Manager</span>
+            <button class="btn btn-outline no-print" style="padding:6px 14px; font-size:0.78rem;" onclick="clearAllAttemptLocks()">🔓 Unlock All Students</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Student Name</th><th>Locked Subject</th><th>Locked At</th><th>Admin Action</th></tr></thead>
+              <tbody id="attemptLocksTbody"><tr><td colspan="4">No student attempts locked yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SECURITY & DATABASE BACKUP -->
+      <section id="tabSettings" class="panel-card hidden">
+        <div class="section-title"><span>⚙️ Admin Password &amp; Full Database Backup</span></div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="newAdminPassInput">Change Admin Password (Default: admin123)</label>
+            <input type="text" id="newAdminPassInput" class="form-control" placeholder="Enter new admin password" />
+          </div>
+          <div class="form-group" style="display:flex; align-items:flex-end; gap:10px;">
+            <button class="btn btn-emerald" onclick="updateAdminPassword()">🔑 Update Password</button>
+            <button class="btn btn-outline" onclick="exportFullBackup()">📦 Download Full JSON Backup</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      PM SHRI Telangana Model School &amp; Jr. College, Pegadapally • Class X SSC AI-Proctored Admin Suite
+    </footer>
+  </div>
+     <script>
+    // =========================================================================
+    // 1. FIREBASE REALTIME DATABASE INIT (Uses firebase-config.js)
+    // =========================================================================
+    let db = window.sscDb || null;
+    if (!db && typeof firebase !== "undefined") {
+      const fallbackConfig = {
+        apiKey: "AIzaSyBg2q81V-cLixPh5s3AEYByVrYHG57sZkI",
+        authDomain: "class-10-quizz.firebaseapp.com",
+        databaseURL: "https://class-10-quizz-default-rtdb.firebaseio.com",
+        projectId: "class-10-quizz",
+        storageBucket: "class-10-quizz.firebasestorage.app",
+        messagingSenderId: "930749922038",
+        appId: "1:930749922038:web:aa9013cf65573c2e818ad7",
+        measurementId: "G-FRQ29032G7"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(fallbackConfig);
+      db = firebase.database();
+    }
+
+    if (db) {
+      db.ref(".info/connected").on("value", (snap) => {
+        document.getElementById("fbStatusLabel").textContent = snap.val() === true ? "Firebase Admin Connected" : "Offline Mode";
+      });
+    }
+
+    setInterval(() => {
+      document.getElementById("adminClock").textContent = new Date().toLocaleTimeString("en-IN");
+    }, 1000);
+
+    function showToast(msg) {
+      const old = document.querySelector(".toast-banner");
+      if (old) old.remove();
+      const d = document.createElement("div");
+      d.className = "toast-banner";
+      d.textContent = msg;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 3500);
+    }
+
+    // =========================================================================
+    // 2. ADMIN AUTHENTICATION (Default Password: admin123)
+    // =========================================================================
+    const DEFAULT_ADMIN_PASS = "admin123";
+    function getAdminPass() {
+      return localStorage.getItem("tgms_class10_admin_pass") || DEFAULT_ADMIN_PASS;
+    }
+
+    function verifyAdminLogin() {
+      const val = document.getElementById("adminPassInput").value.trim();
+      if (val === getAdminPass()) {
+        sessionStorage.setItem("tgms_class10_auth", "1");
+        unlockDashboard();
+        showToast("✅ Admin Command Center Unlocked!");
+      } else {
+        alert("❌ Incorrect Password. Default password is: admin123");
+      }
+    }
+
+    function unlockDashboard() {
+      document.getElementById("loginGateSection").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      const savedKey = localStorage.getItem("tgms_gemini_api_key");
+      if (savedKey) document.getElementById("geminiApiKeyInput").value = savedKey;
+      attachAllFirebaseListeners();
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("tgms_class10_auth");
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("loginGateSection").classList.remove("hidden");
+      document.getElementById("adminPassInput").value = "";
+    }
+
+    if (sessionStorage.getItem("tgms_class10_auth") === "1") {
+      unlockDashboard();
+    }
+
+    function switchAdminTab(key) {
+      const map = {
+        live: ["tabLive", "tabBtnLive"],
+        quizzes: ["tabQuizzes", "tabBtnQuizzes"],
+        gemini: ["tabGemini", "tabBtnGemini"],
+        results: ["tabResults", "tabBtnResults"],
+        settings: ["tabSettings", "tabBtnSettings"]
+      };
+      Object.entries(map).forEach(([k, [secId, btnId]]) => {
+        document.getElementById(secId).classList.toggle("hidden", k !== key);
+        document.getElementById(btnId).classList.toggle("active", k === key);
+      });
+    }
+    // =========================================================================
+    // 3. REALTIME FIREBASE DATA STATE & LISTENERS
+    // =========================================================================
+    const SUBJECT_LIST = [
+      { id: "telugu", name: "Telugu Grammar (తెలుగు వ్యాకరణం)", icon: "📜", date: "Mar 18, 2027" },
+      { id: "english", name: "English Grammar", icon: "✍️", date: "Mar 24, 2027" },
+      { id: "maths", name: "Mathematics", icon: "📐", date: "Mar 29, 2027" },
+      { id: "physics", name: "Physical Science", icon: "⚛️", date: "Apr 2, 2027" },
+      { id: "biology", name: "Biological Science", icon: "🧬", date: "Apr 6, 2027" },
+      { id: "social", name: "Social Studies", icon: "🌍", date: "Apr 10, 2027" }
+    ];
+
+    let quizzesData = {};
+    let resultsList = [];
+    let attemptLocksData = {};
+    let pendingManualImageBase64 = "";
+    let aiPreviewQuestions = [];
+
+    function attachAllFirebaseListeners() {
+      if (!db) return;
+
+      db.ref("quizzes").on("value", (snap) => {
+        quizzesData = snap.val() || {};
+        renderSubjectControlCards();
+        loadSubjectEditor();
+      });
+
+      db.ref("active_exams").on("value", (snap) => {
+        const val = snap.val();
+        const activeArr = val ? Object.values(val) : [];
+        document.getElementById("kpiActiveNow").textContent = activeArr.length;
+        const tbody = document.getElementById("activeStudentsTbody");
+        if (activeArr.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4">No students currently inside an active exam.</td></tr>`;
+        } else {
+          tbody.innerHTML = activeArr.map((s) => `
+            <tr>
+              <td><strong>🟢 ${s.name}</strong></td>
+              <td>${s.section || "-"}</td>
+              <td>${s.subject || "-"}</td>
+              <td class="mono-text">${s.startedAt ? new Date(s.startedAt).toLocaleTimeString("en-IN") : "--"}</td>
+            </tr>
+          `).join("");
+        }
+      });
+
+      db.ref("ssc_results").on("value", (snap) => {
+        const val = snap.val();
+        resultsList = val
+          ? Object.entries(val).map(([k, v]) => ({ _key: k, ...v })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+          : [];
+        updateKpisAndCharts();
+        renderResultsTable();
+      });
+
+      db.ref("attempt_locks").on("value", (snap) => {
+        attemptLocksData = snap.val() || {};
+        renderAttemptLocksTable();
+      });
+    }
+
+    function sendLiveBroadcast() {
+      const msg = document.getElementById("broadcastInput").value.trim();
+      if (!msg || !db) return;
+      db.ref("live_broadcast").set({ active: true, message: msg, sentAt: Date.now() })
+        .then(() => showToast("📢 Broadcast sent to all active students!"));
+    }
+
+    function clearLiveBroadcast() {
+      if (!db) return;
+      db.ref("live_broadcast").set({ active: false, message: "" })
+        .then(() => {
+          document.getElementById("broadcastInput").value = "";
+          showToast("✖ Broadcast banner cleared.");
+        });
+       }
+      // =========================================================================
+    // 4. SUBJECT LIVE/LOCK PUBLISHER & MANUAL QUESTION + IMAGE UPLOADER
+    // =========================================================================
+    function renderSubjectControlCards() {
+      let liveCount = 0;
+      const grid = document.getElementById("subjectControlGrid");
+      grid.innerHTML = SUBJECT_LIST.map((sub) => {
+        const qz = quizzesData[sub.id] || {};
+        const qCount = qz.questions ? Object.keys(qz.questions).length : 0;
+        const isLive = qz.published === true;
+        if (isLive) liveCount++;
+
+        return `
+          <div class="sub-ctrl-card ${isLive ? "live" : ""}">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${sub.icon} ${sub.name}</strong>
+                <span class="badge ${isLive ? "badge-clean" : "badge-flag"}">${isLive ? "🟢 LIVE" : "🔒 LOCKED"}</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+                Board Exam: <strong>${sub.date}</strong> • <strong>${qCount} Questions</strong> • <strong>${qz.durationMinutes || 20} Mins</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn ${isLive ? "btn-danger" : "btn-emerald"}" style="flex:1; justify-content:center; padding:7px 10px; font-size:0.78rem;" onclick="toggleSubjectPublish('${sub.id}', ${!isLive})">
+                ${isLive ? "🔒 Lock Exam" : "🚀 Publish LIVE"}
+              </button>
+              <button class="btn btn-outline" style="padding:7px 12px; font-size:0.78rem;" onclick="selectSubjectForEdit('${sub.id}')">✏️ Edit</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("kpiLiveSubjects").textContent = `${liveCount} / 6`;
+    }
+
+    function toggleSubjectPublish(subId, newState) {
+      if (!db) return;
+      const qz = quizzesData[subId] || {};
+      const qCount = qz.questions ? Object.keys(qz.questions).length : 0;
+      if (newState && qCount === 0) {
+        alert("Please add or generate at least 1 question before publishing this subject LIVE.");
+        return;
+      }
+      db.ref(`quizzes/${subId}/published`).set(newState)
+        .then(() => showToast(newState ? "🟢 Exam Published LIVE to Students!" : "🔒 Exam Locked."));
+    }
+
+    function selectSubjectForEdit(subId) {
+      document.getElementById("manageSubSelect").value = subId;
+      loadSubjectEditor();
+    }
+
+    function applyPartBPreset(mins) {
+      document.getElementById("quizDurationInput").value = mins;
+      showToast(`⏱️ Timer set to ${mins} Minutes (TS SSC Part-B Preset). Click Save!`);
+    }
+
+    function saveQuizMetadata() {
+      if (!db) return;
+      const subId = document.getElementById("manageSubSelect").value;
+      const title = document.getElementById("quizTitleInput").value.trim() || "Class X SCERT Assessment";
+      const durationMinutes = parseInt(document.getElementById("quizDurationInput").value, 10) || 20;
+      db.ref(`quizzes/${subId}`).update({ title, durationMinutes })
+        .then(() => showToast("💾 Exam Title & Timer Saved!"));
+    }
+
+    function handleDiagramUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          pendingManualImageBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          const prev = document.getElementById("mImagePreview");
+          prev.src = pendingManualImageBase64;
+          prev.classList.remove("hidden");
+          showToast("🖼️ Diagram compressed & ready!");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearManualImage() {
+      pendingManualImageBase64 = "";
+      document.getElementById("mImageFile").value = "";
+      document.getElementById("mImagePreview").classList.add("hidden");
+                                   }
+         function addManualQuestion() {
+      if (!db) return;
+      const subId = document.getElementById("manageSubSelect").value;
+      const chapter = document.getElementById("mChapter").value.trim() || "SCERT Syllabus";
+      const q = document.getElementById("mQuestionText").value.trim();
+      const opts = [
+        document.getElementById("mOpt0").value.trim(),
+        document.getElementById("mOpt1").value.trim(),
+        document.getElementById("mOpt2").value.trim(),
+        document.getElementById("mOpt3").value.trim()
+      ];
+      const ans = parseInt(document.getElementById("mCorrect").value, 10);
+      const exp = document.getElementById("mExplanation").value.trim() || "Refer to TS SCERT Class 10 Textbook.";
+
+      if (!q || opts.some((o) => !o)) {
+        alert("Please fill in the Question and all 4 Options (A, B, C, D).");
+        return;
+      }
+
+      const payload = { chapter, q, opts, ans, exp, createdAt: Date.now() };
+      if (pendingManualImageBase64) payload.image = pendingManualImageBase64;
+
+      db.ref(`quizzes/${subId}/questions`).push(payload).then(() => {
+        document.getElementById("mQuestionText").value = "";
+        document.getElementById("mOpt0").value = "";
+        document.getElementById("mOpt1").value = "";
+        document.getElementById("mOpt2").value = "";
+        document.getElementById("mOpt3").value = "";
+        document.getElementById("mExplanation").value = "";
+        clearManualImage();
+        showToast("✅ Question added to exam!");
+      });
+    }
+
+    function loadSubjectEditor() {
+      const subId = document.getElementById("manageSubSelect").value;
+      const qz = quizzesData[subId] || {};
+      document.getElementById("quizTitleInput").value = qz.title || "";
+      document.getElementById("quizDurationInput").value = qz.durationMinutes || 20;
+
+      const qEntries = qz.questions ? Object.entries(qz.questions) : [];
+      document.getElementById("subjectQCount").textContent = qEntries.length;
+
+      const tbody = document.getElementById("subjectQuestionsTbody");
+      if (qEntries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">No questions uploaded for this subject yet. Add manually above or use the Gemini 3.5 AI Generator tab!</td></tr>`;
+        return;
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      tbody.innerHTML = qEntries.map(([key, item], idx) => `
+        <tr>
+          <td><strong>${idx + 1}</strong></td>
+          <td>${item.chapter || "-"}</td>
+          <td class="telugu-text">
+            <div>${item.q}</div>
+            ${item.image ? `<img src="${item.image}" class="thumb-preview" alt="Diagram" />` : ""}
+          </td>
+          <td class="telugu-text"><strong>${letters[item.ans]}. ${item.opts ? item.opts[item.ans] : ""}</strong></td>
+          <td><button class="btn btn-danger" style="padding:5px 10px; font-size:0.75rem;" onclick="deleteSubjectQuestion('${subId}', '${key}')">🗑️</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function deleteSubjectQuestion(subId, key) {
+      if (!db || !confirm("Delete this question?")) return;
+      db.ref(`quizzes/${subId}/questions/${key}`).remove().then(() => showToast("🗑️ Question deleted."));
+    }
+
+    function clearSubjectQuestions() {
+      const subId = document.getElementById("manageSubSelect").value;
+      if (!db || !confirm("Delete ALL questions in this subject?")) return;
+      db.ref(`quizzes/${subId}/questions`).remove().then(() => showToast("🧹 Subject questions cleared."));
+    }
+
+    function openPrintablePaperMode() {
+      const subId = document.getElementById("manageSubSelect").value;
+      const sub = SUBJECT_LIST.find((s) => s.id === subId);
+      const qz = quizzesData[subId] || {};
+      const qs = qz.questions ? Object.values(qz.questions) : [];
+      if (qs.length === 0) {
+        alert("No questions in this subject to print.");
+        return;
+      }
+      const letters = ["A", "B", "C", "D"];
+      const area = document.getElementById("printablePaperArea");
+      area.classList.remove("hidden");
+      area.innerHTML = `
+        <div style="text-align:center; border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:16px;">
+          <h2 style="font-size:1.25rem;">PM SHRI TELANGANA MODEL SCHOOL &amp; JR. COLLEGE, PEGADAPALLY</h2>
+          <div><strong>TS SSC CLASS X — ${sub.name.toUpperCase()} (${qz.title || "PART-B BIT PAPER"})</strong></div>
+          <div style="font-size:0.85rem;">Time: ${qz.durationMinutes || 20} Minutes | Max Marks: ${qs.length} | Name: ___________________________</div>
+        </div>
+        ${qs.map((item, i) => `
+          <div style="margin-bottom:14px; page-break-inside:avoid;">
+            <div class="telugu-text"><strong>${i + 1}. ${item.q}</strong></div>
+            ${item.image ? `<img src="${item.image}" style="max-height:140px; margin:6px 0; display:block;" />` : ""}
+            <div class="telugu-text" style="display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:4px; font-size:0.88rem;">
+              <div>(A) ${item.opts[0]}</div><div>(B) ${item.opts[1]}</div>
+              <div>(C) ${item.opts[2]}</div><div>(D) ${item.opts[3]}</div>
+            </div>
+          </div>
+        `).join("")}
+        <div style="page-break-before:always; border-top:2px dashed #000; padding-top:14px;">
+          <h3>🔑 Official Answer Key (${sub.name})</h3>
+          <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin-top:10px; font-size:0.88rem;">
+            ${qs.map((item, i) => `<div><strong>${i + 1}:</strong> ${letters[item.ans]}</div>`).join("")}
+          </div>
+        </div>
+      `;
+      window.print();
+       }
+         // =========================================================================
+    // 5. GEMINI 3.5 FLASH-LITE / 3.8 FLASH AI QUESTION GENERATOR
+    // =========================================================================
+    function saveGeminiKey() {
+      const k = document.getElementById("geminiApiKeyInput").value.trim();
+      if (!k) { alert("Please paste your Gemini API key first."); return; }
+      localStorage.setItem("tgms_gemini_api_key", k);
+      showToast("🔑 Gemini API Key saved securely in your browser!");
+    }
+
+    async function generateWithGemini() {
+      const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
+      const model = document.getElementById("geminiModelSelect").value;
+      const subId = document.getElementById("aiSubjectSelect").value;
+      const topic = document.getElementById("aiTopicInput").value.trim();
+      const count = document.getElementById("aiCountSelect").value;
+      const diff = document.getElementById("aiDifficultySelect").value;
+      const logEl = document.getElementById("aiStatusLog");
+      const btn = document.getElementById("generateAiBtn");
+
+      if (!apiKey) { alert("Please enter your Gemini API Key."); return; }
+      if (!topic) { alert("Please enter a Chapter or Topic name."); return; }
+
+      const subObj = SUBJECT_LIST.find((s) => s.id === subId);
+      const langNote = subId === "telugu"
+        ? "Write ALL questions, options, and explanations strictly in pure Telugu Unicode script (తెలుగు)."
+        : "Write all questions, options, and explanations in clear English Medium.";
+
+      const prompt = `You are a senior Board of Secondary Education, Telangana (BSE TS) Class 10 SCERT exam paper setter.
+Generate exactly ${count} multiple-choice questions for Class 10 SCERT subject "${subObj.name}" on the topic "${topic}".
+Difficulty: ${diff}. ${langNote}
+Return ONLY a valid JSON array with this exact schema:
+[{"chapter":"${topic}","q":"Question text","opts":["Option A","Option B","Option C","Option D"],"ans":0,"exp":"Brief SCERT explanation"}]
+Ensure "opts" always has exactly 4 strings and "ans" is an integer 0, 1, 2, or 3.`;
+
+      btn.disabled = true;
+      logEl.style.color = "#b45309";
+      logEl.textContent = `⏳ Contacting ${model} to generate ${count} TS SSC Class 10 questions...`;
+      document.getElementById("publishAiBtn").classList.add("hidden");
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              temperature: 0.7
+            }
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error ? data.error.message : "Gemini API Request Failed");
+
+        let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        rawText = rawText.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/```$/i, "").trim();
+
+        let parsed = JSON.parse(rawText);
+        if (!Array.isArray(parsed) && parsed.questions && Array.isArray(parsed.questions)) {
+          parsed = parsed.questions;
+        }
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw new Error("Model did not return a valid list of questions. Please try again.");
+        }
+
+        aiPreviewQuestions = parsed.filter((q) => q && q.q && Array.isArray(q.opts) && q.opts.length === 4);
+        if (aiPreviewQuestions.length === 0) throw new Error("Generated questions had invalid option format.");
+
+        logEl.style.color = "#047857";
+        logEl.textContent = `✅ Generated ${aiPreviewQuestions.length} questions using ${model}! Review below and click Publish.`;
+        document.getElementById("publishAiBtn").classList.remove("hidden");
+
+        const letters = ["A", "B", "C", "D"];
+        document.getElementById("aiPreviewContainer").innerHTML = aiPreviewQuestions.map((q, i) => `
+          <div style="background:var(--ivory-bg); border:1.5px solid var(--gold-main); border-radius:12px; padding:12px;">
+            <div class="telugu-text" style="font-weight:800;">Q${i + 1}. ${q.q}</div>
+            <div class="telugu-text" style="font-size:0.84rem; margin-top:4px;">
+              ${q.opts.map((o, idx) => `<span style="margin-right:12px; ${idx === Number(q.ans) ? "color:#047857; font-weight:800;" : ""}">${letters[idx]}. ${o}</span>`).join("")}
+            </div>
+            <div class="telugu-text" style="font-size:0.8rem; color:var(--text-muted); margin-top:4px;">💡 ${q.exp || ""}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        logEl.style.color = "#dc2626";
+        logEl.textContent = `❌ Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function publishGeneratedAiQuestions() {
+      if (!db || aiPreviewQuestions.length === 0) return;
+      const subId = document.getElementById("aiSubjectSelect").value;
+      const updates = {};
+      aiPreviewQuestions.forEach((item) => {
+        const key = db.ref(`quizzes/${subId}/questions`).push().key;
+        updates[`quizzes/${subId}/questions/${key}`] = {
+          chapter: item.chapter || "SCERT AI Generated",
+          q: item.q,
+          opts: item.opts,
+          ans: Math.min(3, Math.max(0, Number(item.ans) || 0)),
+          exp: item.exp || "TS SCERT Class 10 Key.",
+          createdAt: Date.now()
+        };
+      });
+      db.ref().update(updates).then(() => {
+        showToast(`🚀 Published ${aiPreviewQuestions.length} AI questions to ${subId.toUpperCase()}!`);
+        aiPreviewQuestions = [];
+        document.getElementById("aiPreviewContainer").innerHTML = "";
+        document.getElementById("publishAiBtn").classList.add("hidden");
+      });
+    }
+     // =========================================================================
+    // 6. ANALYTICS, RESULTS TABLE, PROCTORING FLAGS & CSV EXPORT
+    // =========================================================================
+    function updateKpisAndCharts() {
+      const total = resultsList.length;
+      document.getElementById("kpiTotalAttempts").textContent = total;
+      const cheatedCount = resultsList.filter((r) => r.cheated).length;
+      const target580 = resultsList.filter((r) => !r.cheated && (r.projected600 || 0) >= 580).length;
+      const avgProj = total ? Math.round(resultsList.reduce((a, r) => a + (r.projected600 || Math.round((r.percent || 0) * 6)), 0) / total) : 0;
+
+      document.getElementById("kpiCheatedCount").textContent = cheatedCount;
+      document.getElementById("kpiTarget580Count").textContent = target580;
+      document.getElementById("kpiAvgProjected").textContent = `Avg Projected: ${avgProj} / 600`;
+
+      const buckets = {};
+      resultsList.forEach((r) => {
+        const s = r.subject || "General";
+        if (!buckets[s]) buckets[s] = { sum: 0, count: 0 };
+        buckets[s].sum += r.projected600 || Math.round((r.percent || 0) * 6);
+        buckets[s].count++;
+      });
+
+      const container = document.getElementById("subjectBarsContainer");
+      const entries = Object.entries(buckets);
+      if (entries.length === 0) {
+        container.innerHTML = `<p style="color:var(--text-muted); font-size:0.86rem;">No completed results yet.</p>`;
+        return;
+      }
+      container.innerHTML = entries.map(([name, st]) => {
+        const avg = Math.round(st.sum / st.count);
+        const pct = Math.min(100, Math.round((avg / 600) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${name} (${st.count})</span><span>${avg} / 600</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getFilteredResults() {
+      const q = document.getElementById("searchStuInput").value.trim().toLowerCase();
+      const sub = document.getElementById("filterSubSelect").value;
+      const flg = document.getElementById("filterFlagSelect").value;
+      return resultsList.filter((r) => {
+        const mQ = !q || (r.name && r.name.toLowerCase().includes(q)) || (r.section && r.section.toLowerCase().includes(q));
+        const mS = sub === "ALL" || (r.subject && r.subject.includes(sub));
+        const mF = flg === "ALL" || (flg === "CLEAN" && !r.cheated) || (flg === "FLAGGED" && r.cheated);
+        return mQ && mS && mF;
+      });
+    }
+
+    function renderResultsTable() {
+      const list = getFilteredResults();
+      const tbody = document.getElementById("adminResultsTbody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9">No matching student results found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((r, i) => {
+        const proj = r.projected600 || Math.round((r.percent || 0) * 6);
+        const dt = r.timestamp ? new Date(r.timestamp).toLocaleString("en-IN") : "--";
+        return `
+          <tr class="${r.cheated ? "flagged-row" : ""}">
+            <td><strong>${i + 1}</strong></td>
+            <td><strong>${r.name || "-"}</strong></td>
+            <td>${r.section || "-"}</td>
+            <td>${r.subject || "-"}</td>
+            <td><strong>${r.score}/${r.total}</strong> (${r.percent}%)</td>
+            <td><strong>${proj} / 600</strong> ${proj >= 580 && !r.cheated ? "🏆" : ""}</td>
+            <td><span class="badge ${r.cheated ? "badge-flag" : "badge-clean"}">${r.proctorStatus || (r.cheated ? "Flagged" : "Clean")}</span></td>
+            <td style="font-size:0.78rem;">${dt}</td>
+            <td class="no-print"><button class="btn btn-danger" style="padding:4px 9px; font-size:0.74rem;" onclick="deleteResult('${r._key}')">🗑️</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function deleteResult(key) {
+      if (!db || !confirm("Delete this result permanently?")) return;
+      db.ref(`ssc_results/${key}`).remove().then(() => showToast("🗑️ Result deleted."));
+    }
+
+    function clearAllResults() {
+      if (!db || !confirm("⚠️ Delete ALL student results from Firebase?")) return;
+      db.ref("ssc_results").remove().then(() => showToast("🧹 All results cleared."));
+    }
+
+    function exportResultsCSV() {
+      const list = getFilteredResults();
+      if (list.length === 0) { alert("No results to export."); return; }
+      const headers = ["Rank", "Student Name", "Section", "Subject", "Score", "Total", "Percent", "Projected / 600", "Proctoring Status", "Timestamp"];
+      const rows = list.map((r, i) => [
+        i + 1, `"${r.name || ""}"`, `"${r.section || ""}"`, `"${r.subject || ""}"`,
+        r.score, r.total, `${r.percent}%`, r.projected600 || Math.round((r.percent || 0) * 6),
+        `"${r.proctorStatus || ""}"`, `"${r.timestamp ? new Date(r.timestamp).toLocaleString("en-IN") : ""}"`
+      ]);
+      const csv = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = encodeURI(csv);
+      a.download = `TGMS_Class10_Target580_Results_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast("📥 CSV / Excel Report Downloaded!");
+        }
+        // =========================================================================
+    // 7. ATTEMPT-LOCK MANAGER, PASSWORD SECURITY & BACKUP
+    // =========================================================================
+    function renderAttemptLocksTable() {
+      const entries = Object.entries(attemptLocksData);
+      const tbody = document.getElementById("attemptLocksTbody");
+      if (entries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No locked student attempts.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = entries.map(([lockKey, info]) => `
+        <tr>
+          <td><strong>${info.name || lockKey}</strong></td>
+          <td>${info.subject || "-"}</td>
+          <td style="font-size:0.8rem;">${info.lockedAt ? new Date(info.lockedAt).toLocaleString("en-IN") : "--"}</td>
+          <td><button class="btn btn-emerald" style="padding:5px 12px; font-size:0.76rem;" onclick="resetStudentLock('${lockKey}')">🔓 Allow Retake</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function resetStudentLock(lockKey) {
+      if (!db) return;
+      db.ref(`attempt_locks/${lockKey}`).remove().then(() => showToast("🔓 Retake unlocked for student!"));
+    }
+
+    function clearAllAttemptLocks() {
+      if (!db || !confirm("Unlock all student retake locks?")) return;
+      db.ref("attempt_locks").remove().then(() => showToast("🔓 All retake locks cleared!"));
+    }
+
+    function updateAdminPassword() {
+      const p = document.getElementById("newAdminPassInput").value.trim();
+      if (p.length < 4) { alert("Password must be at least 4 characters."); return; }
+      localStorage.setItem("tgms_class10_admin_pass", p);
+      document.getElementById("newAdminPassInput").value = "";
+      showToast("🔑 Admin password updated!");
+    }
+
+    function exportFullBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        school: "PM SHRI Telangana Model School & Jr. College, Pegadapally",
+        quizzes: quizzesData,
+        ssc_results: resultsList,
+        attempt_locks: attemptLocksData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `TGMS_Class10_Full_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("📦 Full Database Backup Downloaded!");
+       }
+      </script>
+</body>
+</html>
